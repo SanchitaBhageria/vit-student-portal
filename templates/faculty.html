@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, updated %}
+{% block title %}{{ fa.name }}{% endblock %}
+{% block theme %}teachers{% endblock %}
+{% block content %}
+{{ page_head('👤', fa.name, fa.school or '', url_for('course', cid=back) if back else url_for('teachers'), 'Back to faculty list' if back else 'All courses') }}
+
+<div class="profile">
+  <div class="card profile-main">
+    <div class="profile-top">
+      <span class="avatar avatar-lg">{{ fa.name.replace('Dr. ', '').replace('Prof. ', '')[:1] }}</span>
+      <form method="post" action="{{ url_for('like', fid=fa.id) }}" data-like>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="like-btn {{ 'liked' if liked }}" type="submit" aria-pressed="{{ 'true' if liked else 'false' }}">
+          <span class="heart">♥</span> <span data-like-label>{{ 'Liked' if liked else 'Like' }}</span>
+          <span class="like-count" data-like-count>{{ likes }}</span>
+        </button>
+      </form>
+    </div>
+    <dl class="details">
+      <dt>🏫 Department / School</dt><dd>{{ fa.school or 'Not provided' }}</dd>
+      <dt>🚪 Cabin / room</dt><dd>{{ fa.cabin or 'Not provided' }}</dd>
+      <dt>✉️ Official email</dt><dd>{% if fa.email %}<a href="mailto:{{ fa.email }}">{{ fa.email }}</a>{% else %}Not provided{% endif %}</dd>
+      <dt>📞 Official contact</dt><dd>{{ fa.phone or 'Not publicly provided' }}</dd>
+      <dt>🕓 Consultation hours</dt><dd class="pre">{{ fa.office_hours or 'Not published' }}</dd>
+    </dl>
+    {{ updated(fa.updated_at, 'Source: ' ~ (fa.source or 'not stated')) }}
+    <p class="tiny muted">Likes are anonymous — no student name, email or registration number is stored.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Courses taught</h2>
+    <div class="table-wrap table-plain"><table class="table">
+      <thead><tr><th>Course</th><th>Branch</th><th>Sem</th><th>Section</th></tr></thead>
+      <tbody>
+      {% for a in assignments %}
+        <tr><td><a href="{{ url_for('course', cid=a.cid) }}">{{ a.code }}</a><br><span class="tiny muted">{{ a.name }}</span></td>
+            <td>{{ a.branch or '—' }}</td><td>{{ a.semester or '—' }}</td><td>{{ a.section or '—' }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No courses assigned yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

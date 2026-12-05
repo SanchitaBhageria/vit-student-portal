@@ -1,0 +1,44 @@
+{% macro page_head(icon, title, subtitle='', back_url=None, back_text='Home') %}
+<section class="page-head">
+  {% if back_url %}<a class="back" href="{{ back_url }}">← {{ back_text }}</a>{% endif %}
+  <h1><span class="head-icon">{{ icon }}</span> {{ title }}</h1>
+  {% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro empty(text) %}
+<div class="empty">🔍 {{ text }}</div>
+{% endmacro %}
+
+{% macro updated(ts, extra='') %}
+<p class="updated">🕒 Last updated: {{ ts or 'not recorded' }}{% if extra %} · {{ extra }}{% endif %}</p>
+{% endmacro %}
+
+{% macro time_picker(day, hm, extra_free=None) %}
+<form class="toolbar" method="get" data-autosubmit>
+  <label>Day
+    <select name="day">{% for d in DAYS %}<option {{ 'selected' if d == day }}>{{ d }}</option>{% endfor %}</select>
+  </label>
+  <label>Time <input type="time" name="time" value="{{ hm }}"></label>
+  {% if extra_free is not none %}
+  <label class="check"><input type="checkbox" name="free" value="1" {{ 'checked' if extra_free }}> Only rooms with no class</label>
+  {% endif %}
+  <button class="btn btn-small" type="submit">Check</button>
+  <a class="btn btn-ghost btn-small" href="?">Now</a>
+</form>
+{% endmacro %}
+
+{% macro availability_block(st) %}
+  {% if st.free %}
+    <span class="badge ok">No booking now</span>
+    <span class="avail-text">{% if st.until %}until {{ st.until }}{% else %}for the rest of the day{% endif %}</span>
+  {% else %}
+    <span class="badge bad">Booked</span>
+    <span class="avail-text">{{ st.current.label or 'Scheduled' }} · until {{ st.until }}</span>
+  {% endif %}
+  <p class="next">
+    {% if st.next %}⏭️ Next: {{ st.next.start_time }}–{{ st.next.end_time }} {{ st.next.label or '' }}
+    {% elif st.next_day %}⏭️ Next: {{ st.next_day[0] }} {{ st.next_day[1].start_time }}–{{ st.next_day[1].end_time }} {{ st.next_day[1].label or '' }}
+    {% else %}⏭️ No bookings recorded{% endif %}
+  </p>
+{% endmacro %}

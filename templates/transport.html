@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}Transport{% endblock %}
+{% block theme %}transport{% endblock %}
+{% block content %}
+{{ page_head('🚌', 'Campus Shuttle', '', url_for('index')) }}
+
+<section class="timing-banner">
+  <span class="timing-icon">🕣</span>
+  <div>
+    <p class="eyebrow">Shuttle service timing</p>
+    <p class="timing-text">{{ timing }}</p>
+    {% if note %}<p class="tiny">{{ note }}</p>{% endif %}
+  </div>
+</section>
+
+<div class="action-row">
+  <a class="action-btn" href="#stops">🗺️ Stop Finder</a>
+  <a class="action-btn alt" href="#report">📣 Bus Arrival Report</a>
+</div>
+
+<section id="stops" class="card">
+  <h2 class="card-title">🗺️ Stop Finder — shuttle loop</h2>
+  {% if stops %}
+  <ol class="route">
+    {% for s in stops %}
+    <li>
+      <span class="route-dot"></span>
+      <div>
+        <strong>{{ s.name }}</strong>{% if loop.first %} <span class="tag">Start</span>{% endif %}
+        {% if s.note %}<span class="tiny muted"> · {{ s.note }}</span>{% endif %}
+        <p class="tiny muted">Last student report: {{ latest[s.id]|ago if s.id in latest else 'none yet' }}</p>
+      </div>
+    </li>
+    {% endfor %}
+    <li class="route-end"><span class="route-dot"></span><div><strong>{{ stops[0].name }}</strong> <span class="tag">Back to start</span></div></li>
+  </ol>
+  {% else %}{{ empty('Stop list not added yet.') }}{% endif %}
+</section>
+
+<section id="report" class="card">
+  <h2 class="card-title">📣 Bus Arrival Report</h2>
+  <p class="muted">Saw the shuttle at your stop? Let others know. Reports come from students — they are not GPS tracking or a guaranteed arrival time.</p>
+  {% if stops %}
+  <form class="toolbar" method="post" action="{{ url_for('report_arrival') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="grow">Stop
+      <select name="stop_id" required>
+        <option value="">Choose your stop…</option>
+        {% for s in stops %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-accent" type="submit" data-once>🚌 Shuttle has arrived</button>
+  </form>
+  {% endif %}
+
+  <h3 class="mini-title">Latest reports (last 3 hours)</h3>
+  {% if recent %}
+  <ul class="reports">
+    {% for r in recent %}
+    <li class="{{ 'stale' if now_ts - r.created_ts > 1800 }}"><strong>{{ r.name }}</strong><span>{{ r.created_ts|ago }} · {{ r.created_at[11:] }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No reports in the last 3 hours.</p>{% endif %}
+</section>
+{% endblock %}

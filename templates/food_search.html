@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}Food search{% endblock %}
+{% block theme %}canteen{% endblock %}
+{% block content %}
+{{ page_head('🔎', 'Compare a food item', 'See where an item is sold and at what price.', url_for('canteen'), 'All outlets') }}
+
+<form class="toolbar toolbar-wide" method="get">
+  <label class="grow">Item <input type="search" name="q" value="{{ term }}" placeholder="e.g. cold coffee" required></label>
+  <label>Area
+    <select name="area"><option value="">All</option>
+      {% for a in areas %}<option {{ 'selected' if area == a }}>{{ a }}</option>{% endfor %}</select>
+  </label>
+  <label>Type
+    <select name="type"><option value="">All</option>
+      {% for t in types %}<option {{ 'selected' if otype == t }}>{{ t }}</option>{% endfor %}</select>
+  </label>
+  <label>Food
+    <select name="veg"><option value="">All</option>
+      <option value="veg" {{ 'selected' if veg == 'veg' }}>Veg</option>
+      <option value="nonveg" {{ 'selected' if veg == 'nonveg' }}>Non-veg</option></select>
+  </label>
+  <label>Sort
+    <select name="sort">
+      <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Price ↑</option>
+      <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Price ↓</option>
+      <option value="name" {{ 'selected' if sort == 'name' }}>Name</option>
+    </select>
+  </label>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if term %}
+  <h2 class="section-title">Results for “{{ term }}” <span class="pill">{{ items|length }}</span></h2>
+  {% if items %}
+  <div class="list">
+    {% for m in items %}
+    <a class="row-card" href="{{ url_for('outlet', oid=m.oid) }}">
+      <div>
+        <h3><span class="veg-dot {{ 'veg' if m.is_veg else 'nonveg' }}"></span> {{ m.name }}</h3>
+        <p class="muted">{{ m.outlet }} · {{ m.outlet_type }} · 📍 {{ m.area or '—' }}</p>
+        <p class="tiny muted">Updated {{ m.updated_at or 'not recorded' }}</p>
+      </div>
+      <span class="price price-lg">{{ '₹%g'|format(m.price) if m.price is not none else 'n/a' }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}{{ empty('No outlet lists that item yet.') }}{% endif %}
+{% endif %}
+{% endblock %}

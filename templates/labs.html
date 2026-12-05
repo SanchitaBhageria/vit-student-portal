@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}Labs & Classrooms{% endblock %}
+{% block theme %}labs{% endblock %}
+{% block content %}
+{{ page_head('🧪', 'Labs & Classrooms', 'Pick a lab type to see rooms and bookings, or open the classroom finder.', url_for('index')) }}
+
+<h2 class="section-title">🔬 Lab finder</h2>
+{% if types %}
+<div class="grid">
+  {% for t in types %}
+  <a class="card card-link" href="{{ url_for('lab_type', lab_type=t.lab_type) }}">
+    <span class="card-emoji">🧪</span><h3>{{ t.lab_type }}</h3><p class="muted">{{ t.n }} room(s)</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No labs added yet.') }}{% endif %}
+
+<h2 class="section-title">🏫 Classroom finder</h2>
+<p class="muted">Choose a building to see its classrooms, timetables and rooms with no class at a chosen time.</p>
+{% if buildings %}
+<div class="grid">
+  {% for b in buildings %}
+  <a class="card card-link" href="{{ url_for('building', building=b.building) }}">
+    <span class="card-emoji">🏢</span><h3>{{ b.building }}</h3><p class="muted">{{ b.n }} classroom(s)</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No classrooms added yet.') }}{% endif %}
+{% endblock %}

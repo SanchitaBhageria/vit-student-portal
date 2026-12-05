@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin login{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block content %}
+<div class="auth-box card">
+  <h1>🔐 Admin login</h1>
+  <p class="muted">For portal maintainers only. Students can browse everything without logging in.</p>
+  {% if has_admin %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn-block" type="submit">Log in</button>
+  </form>
+  {% else %}
+  <div class="callout warn">
+    <p><strong>No admin account has been set up yet.</strong> There is no default password.</p>
+    <p>The project owner creates one from a terminal in the project folder:</p>
+    <pre>flask --app app create-admin</pre>
+    <p class="tiny">Or set the <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD</code> environment variables before first start (see README).</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

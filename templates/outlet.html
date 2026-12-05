@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty, updated %}
+{% block title %}{{ o.name }}{% endblock %}
+{% block theme %}canteen{% endblock %}
+{% block content %}
+{{ page_head('🍽️', o.name, o.outlet_type ~ ' · 📍 ' ~ (o.area or 'Area not set') ~ (' — ' ~ o.location_detail if o.location_detail else ''), url_for('canteen'), 'All outlets') }}
+
+<p class="callout">🕓 Opening hours: <strong>{{ o.hours or 'Not provided' }}</strong></p>
+
+<form class="toolbar" method="get" data-autosubmit>
+  <label>Sort
+    <select name="sort">
+      <option value="">Name (A–Z)</option>
+      <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Price: low → high</option>
+      <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Price: high → low</option>
+    </select>
+  </label>
+  <label>Food
+    <select name="veg">
+      <option value="">Veg & non-veg</option>
+      <option value="veg" {{ 'selected' if veg == 'veg' }}>Veg only</option>
+      <option value="nonveg" {{ 'selected' if veg == 'nonveg' }}>Non-veg only</option>
+    </select>
+  </label>
+  <button class="btn btn-small" type="submit">Apply</button>
+</form>
+
+{% if items %}
+<div class="card menu">
+  {% for m in items %}
+  <div class="menu-row">
+    <span class="veg-dot {{ 'veg' if m.is_veg else 'nonveg' }}" title="{{ 'Vegetarian' if m.is_veg else 'Non-vegetarian' }}"></span>
+    <span class="menu-name">{{ m.name }}</span>
+    <span class="price">{{ '₹%g'|format(m.price) if m.price is not none else 'Price n/a' }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No menu items listed.') }}{% endif %}
+
+{{ updated(last or o.updated_at, 'Prices & menu maintained by the portal admin') }}
+{% endblock %}

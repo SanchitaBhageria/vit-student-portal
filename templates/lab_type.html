@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, time_picker, availability_block, updated with context %}
+{% block title %}{{ lab_type }}{% endblock %}
+{% block theme %}labs{% endblock %}
+{% block content %}
+{{ page_head('🧪', lab_type, 'Availability for ' ~ day ~ ' at ' ~ hm ~ ' (IST).', url_for('labs'), 'Labs & Classrooms') }}
+{{ time_picker(day, hm) }}
+
+<div class="grid">
+  {% for r, st in data %}
+  <div class="card room-card {{ 'is-free' if st.free else 'is-busy' }}">
+    <h3>🚪 {{ r.room }}</h3>
+    <p class="muted">🏢 {{ r.building }}</p>
+    {{ availability_block(st) }}
+    {% if st.today %}
+    <details>
+      <summary>{{ day }} schedule ({{ st.today|length }})</summary>
+      <ul class="slots">{% for s in st.today %}<li><strong>{{ s.start_time }}–{{ s.end_time }}</strong> {{ s.label or '' }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {{ updated(r.updated_at, 'Source: ' ~ (r.source or 'not stated')) }}
+  </div>
+  {% endfor %}
+</div>
+<p class="tiny muted">“No booking” means nothing is scheduled in the portal’s records. It does not guarantee the lab is open or that you may use it.</p>
+{% endblock %}

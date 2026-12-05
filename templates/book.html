@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, updated %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block theme %}library{% endblock %}
+{% block content %}
+{% set st = book_status(b) %}
+{{ page_head('📕', b.title, b.author or 'Unknown author', url_for('library', q=b.title), 'Back to search') }}
+
+<div class="profile">
+  <div class="card">
+    <div class="stat-row">
+      <div class="stat"><span class="stat-num">{{ b.available_copies }}</span><span class="stat-label">Available</span></div>
+      <div class="stat"><span class="stat-num">{{ b.total_copies }}</span><span class="stat-label">Total copies</span></div>
+      <div class="stat"><span class="badge {{ st[1] }} badge-lg">{{ st[0] }}</span></div>
+    </div>
+    {% if b.available_copies == 0 %}
+      <p class="callout">
+        {% if b.earliest_return %}📅 Earliest expected return: <strong>{{ b.earliest_return }}</strong> (other copies may be due later).
+        {% else %}📅 Return date unknown — please check at the library counter.{% endif %}
+      </p>
+    {% endif %}
+    <dl class="details">
+      <dt>📍 Shelf / floor / rack</dt><dd>{{ b.location or 'Not provided' }}</dd>
+      <dt>🏷️ Subject</dt><dd>{{ b.subject }}</dd>
+      <dt>🏢 Publisher</dt><dd>{{ b.publisher or '—' }}</dd>
+      <dt>🔢 Edition</dt><dd>{{ b.edition or '—' }}</dd>
+      <dt>#️⃣ ISBN</dt><dd>{{ b.isbn or '—' }}</dd>
+    </dl>
+    {{ updated(b.updated_at, 'Admin-maintained record, not live library data') }}
+  </div>
+</div>
+{% endblock %}

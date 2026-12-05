@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block theme %}teachers{% endblock %}
+{% block content %}
+{{ page_head('📘', course.code ~ ' · ' ~ course.name, 'All faculty teaching this course. Narrow down with the filters.', url_for('teachers'), 'All courses') }}
+
+<form class="toolbar" method="get" data-autosubmit>
+  {% for key, label in [('branch','Branch'), ('semester','Semester'), ('section','Section')] %}
+  <label>{{ label }}
+    <select name="{{ key }}">
+      <option value="">All</option>
+      {% for o in options[key] %}<option {{ 'selected' if filters[key] == o }}>{{ o }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endfor %}
+  <button class="btn btn-small" type="submit">Apply</button>
+  {% if filters.values()|select|list %}<a class="btn btn-ghost btn-small" href="{{ url_for('course', cid=course.id) }}">Reset</a>{% endif %}
+</form>
+
+{% if cards %}
+<div class="grid">
+  {% for t in cards %}
+  <a class="card card-link teacher-card" href="{{ url_for('faculty', fid=t.id, back=course.id) }}">
+    <span class="avatar">{{ t.name.replace('Dr. ', '').replace('Prof. ', '')[:1] }}</span>
+    <div>
+      <h3>{{ t.name }}</h3>
+      <p class="muted">{{ t.courses|join(', ') }}</p>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No faculty match these filters.') }}{% endif %}
+{% endblock %}

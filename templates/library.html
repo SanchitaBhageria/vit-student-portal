@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty, updated %}
+{% block title %}Library{% endblock %}
+{% block theme %}library{% endblock %}
+{% block content %}
+{{ page_head('📚', 'Book Finder', 'Choose a category or search by title / author.', url_for('index')) }}
+
+<div class="choice-row">
+  {% set icons = {'mathematics': '➗', 'literature': '📖', 'all': '🗂️'} %}
+  {% for key, label in categories.items() %}
+  <a class="choice {{ 'active' if cat == key }}" href="{{ url_for('library', category=key, q=term or None) }}">
+    <span class="choice-icon">{{ icons[key] }}</span>{{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<form class="search" method="get">
+  {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
+  {% if cat == 'all' %}
+  <select name="subject" aria-label="Subject">
+    <option value="">Every subject</option>
+    {% for s in subjects %}<option {{ 'selected' if subject == s }}>{{ s }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <input type="search" name="q" value="{{ term }}" placeholder="Book title or author" aria-label="Search books">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if show %}
+  <h2 class="section-title">{{ categories[cat] if cat else 'Search results' }} <span class="pill">{{ books|length }}</span></h2>
+  {% if books %}
+  <div class="list">
+    {% for b in books %}
+    {% set st = book_status(b) %}
+    <a class="row-card" href="{{ url_for('book', bid=b.id) }}">
+      <div>
+        <h3>{{ b.title }}</h3>
+        <p class="muted">{{ b.author or 'Unknown author' }} · {{ b.subject }}</p>
+      </div>
+      <div class="row-right">
+        <span class="badge {{ st[1] }}">{{ st[0] }}</span>
+        <span class="tiny muted">{{ b.available_copies }} of {{ b.total_copies }} available</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}{{ empty('No books found.') }}{% endif %}
+{% else %}
+  <div class="empty">👆 Pick a category above or type a title / author to start.</div>
+{% endif %}
+
+{{ updated(last, 'Manually maintained by the portal admin — not connected to the live library system') }}
+{% endblock %}

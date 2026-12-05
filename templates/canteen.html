@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}Canteen{% endblock %}
+{% block theme %}canteen{% endblock %}
+{% block content %}
+{{ page_head('🍔', 'Food & Dining', 'Browse outlets by area and type, or search any item across campus.', url_for('index')) }}
+
+<form class="search" method="get" action="{{ url_for('food_search') }}">
+  <input type="search" name="q" placeholder="Search a food item, e.g. cold coffee" aria-label="Search food" required>
+  <button class="btn" type="submit">Find & compare</button>
+</form>
+
+<form class="toolbar" method="get" data-autosubmit>
+  <label>Area
+    <select name="area"><option value="">All areas</option>
+      {% for a in areas %}<option {{ 'selected' if area == a }}>{{ a }}</option>{% endfor %}</select>
+  </label>
+  <label>Type
+    <select name="type"><option value="">All types</option>
+      {% for t in types %}<option {{ 'selected' if otype == t }}>{{ t }}</option>{% endfor %}</select>
+  </label>
+  <button class="btn btn-small" type="submit">Filter</button>
+  {% if area or otype %}<a class="btn btn-ghost btn-small" href="{{ url_for('canteen') }}">Reset</a>{% endif %}
+</form>
+
+<h2 class="section-title">Outlets <span class="pill">{{ outlets|length }}</span></h2>
+{% if outlets %}
+<div class="grid">
+  {% set icons = {'Mess': '🍛', 'Canteen': '🥪', 'Restaurant / Cafe': '☕', 'Vending machine': '🥤', 'Snack / Coffee counter': '🧋'} %}
+  {% for o in outlets %}
+  <a class="card card-link" href="{{ url_for('outlet', oid=o.id) }}">
+    <span class="card-emoji">{{ icons.get(o.outlet_type, '🍽️') }}</span>
+    <h3>{{ o.name }}</h3>
+    <p><span class="tag">{{ o.outlet_type }}</span> <span class="tag tag-alt">📍 {{ o.area or 'Area not set' }}</span></p>
+    <p class="muted tiny">🕓 {{ o.hours or 'Hours not provided' }} · {{ o.n }} items</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No outlets match these filters.') }}{% endif %}
+{% endblock %}

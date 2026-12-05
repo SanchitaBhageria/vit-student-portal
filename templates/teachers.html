@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, empty %}
+{% block title %}Teachers{% endblock %}
+{% block theme %}teachers{% endblock %}
+{% block content %}
+{{ page_head('👩‍🏫', 'Faculty Finder', 'Search by course code or name, then pick a course to see who teaches it.', url_for('index')) }}
+
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ term }}" placeholder="e.g. BCSE101 or Python" aria-label="Search courses">
+  <button class="btn" type="submit">Search</button>
+  {% if term %}<a class="btn btn-ghost" href="{{ url_for('teachers') }}">Clear</a>{% endif %}
+</form>
+
+<h2 class="section-title">{{ 'Matching courses' if term else 'All courses' }} <span class="pill">{{ courses|length }}</span></h2>
+{% if courses %}
+<div class="grid">
+  {% for c in courses %}
+  <a class="card card-link" href="{{ url_for('course', cid=c.id) }}">
+    <span class="code">{{ c.code }}</span>
+    <h3>{{ c.name }}</h3>
+    <p class="muted">{{ c.n }} faculty</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No courses found. Try a different code or name.') }}{% endif %}
+{% endblock %}

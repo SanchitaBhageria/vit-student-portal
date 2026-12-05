@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Your campus, in one place</p>
+    <h1>VIT Student Portal</h1>
+    <p class="hero-sub">Find faculty, books, food, free rooms and shuttle info — fast, on your phone or laptop.</p>
+  </div>
+  <div class="hero-badge">🎓</div>
+</section>
+
+<section class="modules">
+  <a class="module-card m-teachers" href="{{ url_for('teachers') }}">
+    <span class="m-icon">👩‍🏫</span><h2>Teachers</h2>
+    <p>Search a course, filter by branch, semester & section, open faculty profiles.</p>
+    <span class="m-count">{{ counts.teachers }} faculty</span>
+  </a>
+  <a class="module-card m-library" href="{{ url_for('library') }}">
+    <span class="m-icon">📚</span><h2>Library</h2>
+    <p>Find books, see copies available, shelf location and expected return dates.</p>
+    <span class="m-count">{{ counts.books }} books</span>
+  </a>
+  <a class="module-card m-canteen" href="{{ url_for('canteen') }}">
+    <span class="m-icon">🍔</span><h2>Canteen</h2>
+    <p>Outlets, menus & prices — compare any item across campus.</p>
+    <span class="m-count">{{ counts.outlets }} outlets</span>
+  </a>
+  <a class="module-card m-labs" href="{{ url_for('labs') }}">
+    <span class="m-icon">🧪</span><h2>Labs & Classrooms</h2>
+    <p>Lab availability, next bookings, and classrooms with no class scheduled.</p>
+    <span class="m-count">{{ counts.labs }} rooms</span>
+  </a>
+  <a class="module-card m-transport" href="{{ url_for('transport') }}">
+    <span class="m-icon">🚌</span><h2>Transport</h2>
+    <p>{{ shuttle_timing }}</p>
+    <span class="m-count">{{ counts.stops }} stops</span>
+  </a>
+</section>
+{% endblock %}

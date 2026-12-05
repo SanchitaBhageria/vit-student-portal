@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, time_picker, availability_block, updated, empty with context %}
+{% block title %}{{ building }}{% endblock %}
+{% block theme %}labs{% endblock %}
+{% block content %}
+{{ page_head('🏢', building, 'Classrooms on ' ~ day ~ ' at ' ~ hm ~ ' (IST).', url_for('labs'), 'Labs & Classrooms') }}
+{{ time_picker(day, hm, only_free) }}
+
+<p class="callout warn">⚠️ An empty timetable does not mean a room is unlocked or that students are allowed to use it. Only rooms marked “Student use verified” have confirmed access rules.</p>
+
+<h2 class="section-title">{{ 'Rooms with no class' if only_free else 'All classrooms' }} <span class="pill">{{ data|length }} / {{ total }}</span></h2>
+{% if data %}
+<div class="grid">
+  {% for r, st in data %}
+  <div class="card room-card {{ 'is-free' if st.free else 'is-busy' }}">
+    <h3>🚪 {{ r.room }}</h3>
+    {% if r.access_verified %}<span class="tag tag-ok">✅ Student use verified</span>
+    {% else %}<span class="tag">Access not verified</span>{% endif %}
+    <div class="spacer"></div>
+    {% if st.free %}
+      <span class="badge ok">No class scheduled</span>
+      <span class="avail-text">{% if st.until %}until {{ st.until }}{% else %}for the rest of the day{% endif %}</span>
+      <p class="next">{% if st.next %}⏭️ Next class: {{ st.next.start_time }} {{ st.next.label or '' }}{% elif st.next_day %}⏭️ Next class: {{ st.next_day[0] }} {{ st.next_day[1].start_time }}{% else %}⏭️ No classes recorded{% endif %}</p>
+    {% else %}
+      {{ availability_block(st) }}
+    {% endif %}
+    <details>
+      <summary>Full {{ day }} timetable ({{ st.today|length }})</summary>
+      {% if st.today %}
+      <ul class="slots">{% for s in st.today %}<li class="{{ 'now' if s.start_time <= hm < s.end_time }}"><strong>{{ s.start_time }}–{{ s.end_time }}</strong> {{ s.label or '' }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted tiny">No classes recorded for {{ day }}.</p>{% endif %}
+    </details>
+    {{ updated(r.updated_at, 'Source: ' ~ (r.source or 'not stated')) }}
+  </div>
+  {% endfor %}
+</div>
+{% else %}{{ empty('No rooms without a class at this time.') }}{% endif %}
+{% endblock %}

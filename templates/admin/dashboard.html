@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block theme %}admin{% endblock %}
+{% block content %}
+{% include "admin/_bar.html" %}
+<h1>Admin dashboard</h1>
+<p class="muted">Add, edit or delete information for every module. Only enter verified / official information, or clearly label it as sample data.</p>
+{% for module, tables in groups.items() %}
+<h2 class="section-title">{{ module }}</h2>
+<div class="grid">
+  {% for name, label, count in tables %}
+  <a class="card card-link" href="{{ url_for('admin.list_rows', table=name) }}">
+    <h3>{{ label }}</h3><p class="muted">{{ count }} record(s)</p>
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}
